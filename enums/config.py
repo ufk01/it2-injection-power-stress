@@ -5,7 +5,15 @@ class ConfigEnum(Enum):
     """
     Enum class for configuration options.
     """
-    ORIGINAL_DATASET_PATH = r"original_dataset_path"
+    ORIGINAL_DATASET_PATH = r"original_dataset"
     ORIGINAL_DATASET_SHEET_NAME = "Injection1_Table.xlsx"
-    FINAL_DATASET_PATH = r"final_dataset_path"
+    FINAL_DATASET_PATH = r"final_dataset"
     FINAL_DATASET_SHEET_NAME = "Injection1_Table_Final.xlsx"
+    NORMAL_1M = "Normal_1m"
+    IRREGULAR = "Irregular"
+    STOP_MAX_CURRENT = 0.1
+    STANDBY_MAX_CURRENT = 5.0
+    UNKNOWN = "Unknown"
+    NOT_WORKING = "Not Working"
+    IDLE = "Idle"
+    WORKING = "Working"
