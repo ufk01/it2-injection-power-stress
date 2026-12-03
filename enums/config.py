@@ -17,3 +17,22 @@ class ConfigEnum(Enum):
     NOT_WORKING = "Not Working"
     IDLE = "Idle"
     WORKING = "Working"
+    REQUIRED_COLUMNS = [
+        "fld_InsActPowerTotal",
+        "fld_InsCurTotal",
+        "fld_InsTHDCurrentTotal"
+    ]
+    COMMON_TIME_COLS = [
+        "timestamp",
+        "Timestamp",
+        "time",
+        "Time",
+        "date",
+        "Date",
+        "tarih",
+        "Tarih",
+        "zaman",
+        "Zaman",
+        "datetime",
+        "Datetime",
+    ]
