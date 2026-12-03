@@ -1,5 +1,5 @@
 from enums.config import ConfigEnum
-from src.data_loader import DataLoader
+from src import DataLoader
 
 def main():
     loader = DataLoader(ConfigEnum)
