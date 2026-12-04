@@ -1,4 +1,5 @@
 from enum import Enum, unique
+from typing import Tuple
 
 @unique
 class ConfigEnum(Enum):
@@ -36,3 +37,11 @@ class ConfigEnum(Enum):
         "datetime",
         "Datetime",
     ]
+    METRICS_DIR = r"src/metrics"
+    DATA_LOADER_PLOT_FILE = "data_loader_distribution_plot.png"
+    DATA_LOADER_PLOT_DPI = 150
+    COUNT = "Count"
+    DATA_LOADER_VISUALIZE_METHOD = "visualize_distribution"
+    DATA_LOADER_SUMMARIZE_METHOD = "summarize_ranges"
+    TRAP_PARAMS = Tuple[float, float, float, float]
+    TRI_PARAMS = Tuple[float, float, float]
