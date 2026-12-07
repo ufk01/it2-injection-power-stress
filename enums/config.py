@@ -45,3 +45,6 @@ class ConfigEnum(Enum):
     DATA_LOADER_SUMMARIZE_METHOD = "summarize_ranges"
     TRAP_PARAMS = Tuple[float, float, float, float]
     TRI_PARAMS = Tuple[float, float, float]
+    LOW = "Low",
+    MEDIUM = "Medium"
+    HIGH = "High"

@@ -2,6 +2,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 from typing import Dict, Iterable, Tuple
+from enums.config import ConfigEnum
 import numpy as np
 
 class TrapezoidGeometry:
@@ -10,7 +11,7 @@ class TrapezoidGeometry:
     Yamuk köşeleri için sıralama ve sınır kısıtlama işlemlerini gerçekleştirin.
     """
     @staticmethod
-    def normalize(self, params: Tuple[float, float, float, float], lower_bound: float | None, upper_bound: float | None) -> Tuple[float, float, float, float]:
+    def normalize(params: ConfigEnum.TRAP_PARAMS.value, lower_bound: float | None, upper_bound: float | None) -> ConfigEnum.TRAP_PARAMS.value:
         """
         Return sorted (a <= b <= c <= d) vertices optionally clamped to bounds.
         Yamuğun sınırlarını düzgün bir şekilde sıralar ve isteğe bağlı olarak alt ve üst sınırlarla sınırlar.
@@ -26,10 +27,10 @@ class TrapezoidGeometry:
 class MembershipFunctions:
     """
     Evaluates standard triangular and trapezoidal membership cruves.
-    Standart üçgen ve yamuk üyelik eğrilerini değerlendirir.
+    Standart üçgen ve yamuk üyelik eğrilerini değerlendirir ve doğrular.
     """
     @staticmethod
-    def triangular(x: np.ndarray| Iterable[float], params: Tuple[float, float, float]) -> np.ndarray:
+    def triangular(x: np.ndarray| Iterable[float], params: ConfigEnum.TRI_PARAMS.value) -> np.ndarray:
         """
         Evaluate a triangular membership function over array x.
         x dizisi üzerinde üçgen bir üyelik fonksiyonunu değerlendirir.
@@ -49,7 +50,7 @@ class MembershipFunctions:
         return np.clip(y, 0.0, 1.0)
     
     @staticmethod
-    def trapezoidal(x: np.ndarray | Iterable[float], params: Tuple[float, float, float, float]) -> np.ndarray:
+    def trapezoidal(x: np.ndarray | Iterable[float], params: ConfigEnum.TRAP_PARAMS.value) -> np.ndarray:
         """
         Evaluate a trapezodial membership function over array x.
         x dizisi üzerinde yamuk biçimli bir üyelik fonksiyonunu değerlendirin.
@@ -66,8 +67,7 @@ class MembershipFunctions:
             right_mask = (x_arr > c) & (x_arr < d)
             y[right_mask] = (d - x_arr[right_mask]) / (d - c)
         return np.clip(y, 0.0, 1.0)
-    
-    
+       
 @dataclass(frozen=True)
 class IT2FuzzySet:
     """
@@ -75,8 +75,8 @@ class IT2FuzzySet:
     UMF ve LMF yamuk parametreleri ile tanımlanan aralık tip-2 bulanık küme.
     """
     name: str
-    umf_params: Tuple[float, float, float, float]
-    lmf_params: Tuple[float, float, float, float]
+    umf_params: ConfigEnum.TRAP_PARAMS.value
+    lmf_params: ConfigEnum.TRAP_PARAMS.value
     lmf_peak: float = 0.85
     
     def __post_init__(self) -> None:
@@ -118,7 +118,7 @@ class FOUBandStrategy:
         self.fou_ratio = float(fou_ratio)
         self.lmf_peak = float(lmf_peak)
         
-    def build_bounds(self, base_params: Tuple[float, float, float, float], span: float, lower_bound: float, upper_bound: float) -> Tuple[Tuple[float, float,float,float], Tuple[float, float, float, float]]:
+    def build_bounds(self, base_params: ConfigEnum.TRAP_PARAMS.value, span: float, lower_bound: float, upper_bound: float) -> Tuple[Tuple[float, float,float,float], ConfigEnum.TRAP_PARAMS.value]:
         """
         Return (umf_params, lmf_params) bounded within [lower_bound, upper_bound].
         [lower_bound, upper_bound] aralığıyla sınırlandırılmış (umf_params, lmf_params) değerlerini döndürün.
@@ -141,7 +141,6 @@ class FOUBandStrategy:
         )
         return umf_params, lmf_params
     
-
 class QuantileAnchorCalculator:
   """
   Computes base trapezoidal anchors for Low, Medium, and High regimes.
@@ -153,7 +152,7 @@ class QuantileAnchorCalculator:
       var_stats: Dict[str, float],
       min_val: float,
       max_val: float,
-  ) -> Dict[str, Tuple[float, float, float, float]]:
+  ) -> Dict[str, ConfigEnum.TRAP_PARAMS.value]:
     """
     Map min, quartiles (25%, 50%, 75%), and max to base trapezoids.
     Minimum değeri, çeyrek değerleri (%25, %50, %75) ve maksimum değeri temel yamuklara eşleyin.
@@ -172,23 +171,22 @@ class QuantileAnchorCalculator:
     high_rise_start = max(min_val, q75 - 0.15 * (q75 - q50))
     high_plateau_start = max(high_rise_start + 1e-6, q75)
     return {
-        "Low": (min_val, min_val, low_plateau_end, low_fall_end),
-        "Medium": (
+        ConfigEnum.LOW.value: (min_val, min_val, low_plateau_end, low_fall_end),
+        ConfigEnum.MEDIUM.value: (
             med_rise_start,
             med_plateau_start,
             med_plateau_end,
             med_fall_end,
         ),
-        "High": (high_rise_start, high_plateau_start, max_val, max_val),
+        ConfigEnum.HIGH.value: (high_rise_start, high_plateau_start, max_val, max_val),
     }
-
 
 class MembershipFOUBuilder:
   """
   Coordinates anchor calculation and FOU band generation across variables.
   Değişkenler genelinde çapa hesaplamasını ve FOU bandı oluşturma sürecini koordine eder.
   """
-  LINGUISTIC_TERMS: Tuple[str, ...] = ("Low", "Medium", "High")
+  LINGUISTIC_TERMS: Tuple[str, ...] = (ConfigEnum.LOW.value, ConfigEnum.MEDIUM.value, ConfigEnum.HIGH.value)
   def __init__(
       self,
       fou_ratio: float = 0.15,
