@@ -14,8 +14,8 @@ env\Scripts\activate
 ### 2. Install Required Packages
 
 ```powershell
-pip install -r requirements.txt
-pip download -r requirements.txt -d offline_pkgs
-pip install --no-index --find-links=offline_pkgs -r requirements.txt
-pip uninstall -y -r requirements.txt
+python -m pip install -r requirements.txt
+python -m pip download -r requirements.txt -d offline_pkgs
+python -m pip install --no-index --find-links=offline_pkgs -r requirements.txt
+python -m pip uninstall -y -r requirements.txt
 ```
