@@ -11,7 +11,7 @@ class TrapezoidGeometry:
     Yamuk köşeleri için sıralama ve sınır kısıtlama işlemlerini gerçekleştirin.
     """
     @staticmethod
-    def normalize(params: ConfigEnum.TRAP_PARAMS.value, lower_bound: float | None, upper_bound: float | None) -> ConfigEnum.TRAP_PARAMS.value:
+    def normalize(params: ConfigEnum.TRAP_PARAMS.value, lower_bound: float | None = None, upper_bound: float | None = None) -> ConfigEnum.TRAP_PARAMS.value:
         """
         Return sorted (a <= b <= c <= d) vertices optionally clamped to bounds.
         Yamuğun sınırlarını düzgün bir şekilde sıralar ve isteğe bağlı olarak alt ve üst sınırlarla sınırlar.

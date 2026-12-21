@@ -10,6 +10,7 @@ class ConfigEnum(Enum):
     ORIGINAL_DATASET_SHEET_NAME = "Injection1_Table.xlsx"
     FINAL_DATASET_PATH = r"final_dataset"
     FINAL_DATASET_SHEET_NAME = "Injection1_Table_Final.xlsx"
+    FINAL_SHEET_NAME = "Sheet1"
     NORMAL_1M = "Normal_1m"
     IRREGULAR = "Irregular"
     STOP_MAX_CURRENT = 0.1
@@ -48,3 +49,4 @@ class ConfigEnum(Enum):
     LOW = "Low",
     MEDIUM = "Medium"
     HIGH = "High"
+    FOU_VERIFY_PREVIEW_PNG = "fou_preview.png"
