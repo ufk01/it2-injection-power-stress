@@ -27,7 +27,7 @@ def main() -> None:
     feature_cols = list(ConfigEnum.REQUIRED_COLUMNS.value)
     universes = {
         col: (0.0, 15.0)
-        if col == "fld_InsTHDCurrentTotal"
+        if col == ConfigEnum.THD_COL.value
         else (0.0, float(np.percentile(working_df[col].dropna(), 99.5)))
         for col in feature_cols
     }
