@@ -83,60 +83,78 @@ class DataLoader:
             }
         return summary
     
-    def plot_distribution(self, df: pd.DataFrame, bins: int = 50):
+    def plot_distribution(
+        self,
+        df: pd.DataFrame,
+        bins: int = 50,
+        suffix: str = "",
+    ) -> Path:
         """
-        Plots the distribution of a specified column in the DataFrame.
+        Plots distributions of required columns and saves the figure.
         """
-        metrics_dir = self.config_enum.METRICS_DIR.value
-        metrics_dir_path = Path(metrics_dir)
+        metrics_dir_path = Path(self.config_enum.METRICS_DIR.value)
         metrics_dir_path.mkdir(parents=True, exist_ok=True)
-        output_path = metrics_dir_path / self.config_enum.DATA_LOADER_PLOT_FILE.value
+        base_name = Path(self.config_enum.DATA_LOADER_PLOT_FILE.value)
+        file_name = f"{base_name.stem}{suffix}{base_name.suffix}" if suffix else base_name.name
+        output_path = metrics_dir_path / file_name
+
         cols = self.config_enum.REQUIRED_COLUMNS.value
         fig, axes = plt.subplots(len(cols), 1, figsize=(10, 4 * len(cols)))
         if len(cols) == 1:
             axes = [axes]
+
         for ax, col in zip(axes, cols):
             series = df[col]
-            q25 = series.quantile(0.25)
-            q50 = series.quantile(0.50)
-            q75 = series.quantile(0.75)
-            ax.hist(series, bins=bins, edgecolor='black', alpha=0.75)
+            q25, q50, q75 = series.quantile(0.25), series.quantile(0.50), series.quantile(0.75)
+            ax.hist(series, bins=bins, edgecolor="black", alpha=0.75)
             ax.axvline(q25, color="#E6A800", linestyle="--", linewidth=2.2, label=f"Q25: {q25:.2f}")
             ax.axvline(q50, color="#008000", linestyle="--", linewidth=2.4, label=f"Q50: {q50:.2f}")
             ax.axvline(q75, color="#D90429", linestyle="--", linewidth=2.2, label=f"Q75: {q75:.2f}")
             n_count = int(series.count())
-            ax.set_title(f"Distribution of {col} (N={n_count})", fontsize=11, fontweight='bold')
+            title_suffix = f" ({suffix.strip('_')})" if suffix else ""
+            ax.set_title(f"Distribution of {col}{title_suffix} (N={n_count})", fontsize=11, fontweight="bold")
             ax.set_xlabel(col)
             ax.set_ylabel(self.config_enum.COUNT.value)
-            ax.grid(axis='y', linestyle=":", alpha=0.4)
+            ax.grid(axis="y", linestyle=":", alpha=0.4)
             ax.legend()
+
         plt.tight_layout()
         plt.savefig(output_path, dpi=self.config_enum.DATA_LOADER_PLOT_DPI.value)
         plt.close(fig)
         return output_path
-    
-    
-    def run_data_loader(self, methods=str) -> None:
+
+    def run_data_loader(
+        self,
+        methods: str,
+        sheet_name: Optional[str] = None,
+        state_col: Optional[str] = "operating_state",
+        state_value: Optional[str] = None,
+    ) -> pd.DataFrame:
         """
-        Executes the data loading and visualization process based on the specified methods.
+        Loads data once, optionally filters by operating state, runs visualize/summarize,
+        and returns the loaded DataFrame to avoid double Excel reads.
         """
-        df = self.load_machine_data()
+        df = self.load_machine_data(sheet_name=sheet_name)
+        suffix = ""
+        if state_value and state_col and state_col in df.columns:
+            df = df[df[state_col] == state_value].reset_index(drop=True)
+            suffix = f"_{state_value.lower()}"
+
         if methods == self.config_enum.DATA_LOADER_VISUALIZE_METHOD.value:
-            plot_path = self.plot_distribution(df)
+            plot_path = self.plot_distribution(df, suffix=suffix)
             print(f"Loaded {len(df)} rows. Plot saved to: {plot_path}")
         elif methods == self.config_enum.DATA_LOADER_SUMMARIZE_METHOD.value:
             stats = self.summarize_ranges(df)
-            print(f"Total rows uploaded: {len(df)}")
+            print(f"Total rows loaded: {len(df)}")
             print(f"Columns: {list(df.columns)}")
             for col, col_stats in stats.items():
                 print(f"\n--- {col} ---")
                 for key, val in col_stats.items():
-                    if isinstance(val, float):
-                        print(f"  {key}: {val:.4f}")
-                    else:
-                        print(f"  {key}: {val}")
+                    print(f"  {key}: {val:.4f}" if isinstance(val, float) else f"  {key}: {val}")
         else:
             raise ValueError(f"Unknown method: {methods}")
+
+        return df
         
         
         

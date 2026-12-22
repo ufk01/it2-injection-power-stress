@@ -118,26 +118,37 @@ class FOUBandStrategy:
         self.fou_ratio = float(fou_ratio)
         self.lmf_peak = float(lmf_peak)
         
-    def build_bounds(self, base_params: ConfigEnum.TRAP_PARAMS.value, span: float, lower_bound: float, upper_bound: float) -> Tuple[Tuple[float, float,float,float], ConfigEnum.TRAP_PARAMS.value]:
-        """
-        Return (umf_params, lmf_params) bounded within [lower_bound, upper_bound].
-        [lower_bound, upper_bound] aralığıyla sınırlandırılmış (umf_params, lmf_params) değerlerini döndürün.
-        """
+    def build_bounds(
+        self,
+        base_params: Tuple[float, float, float, float],
+        span: float,
+        lower_bound: float,
+        upper_bound: float,
+        shoulder: str | None = None,
+    ) -> Tuple[Tuple[float, float, float, float], Tuple[float, float, float, float]]:
         a, b, c, d = TrapezoidGeometry.normalize(base_params, lower_bound, upper_bound)
         delta = max(self.fou_ratio * max(float(span), 1e-6) * 0.25, 0.0)
+
+        umf_a, umf_b, umf_c, umf_d = a - delta, b - 0.5 * delta, c + 0.5 * delta, d + delta
+        lmf_a, lmf_b, lmf_c, lmf_d = (
+            a + delta,
+            min(b + 0.5 * delta, c),
+            max(c - 0.5 * delta, b),
+            d - delta,
+        )
+
+        if shoulder == "low":
+            umf_a = umf_b = lmf_a = lower_bound
+            lmf_b = min(b, lmf_c)
+        elif shoulder == "high":
+            umf_c = umf_d = lmf_d = upper_bound
+            lmf_c = max(c, lmf_b)
+
         umf_params = TrapezoidGeometry.normalize(
-            (a - delta, b- 0.5 * delta, c + 0.5 * delta, d + delta),
-            lower_bound,
-            upper_bound
+            (umf_a, umf_b, umf_c, umf_d), lower_bound, upper_bound
         )
         lmf_params = TrapezoidGeometry.normalize(
-            (a + delta,
-             min(b + 0.5 * delta, c),
-             max(c - 0.5 * delta, b),
-             d - delta,
-            ),
-            lower_bound,
-            upper_bound
+            (lmf_a, lmf_b, lmf_c, lmf_d), lower_bound, upper_bound
         )
         return umf_params, lmf_params
     
